@@ -233,8 +233,12 @@ export default {
 
     data() {
         return {
-            timezoneList: timezoneList(),
+            timezoneList: [],
         };
+    },
+
+    async mounted() {
+        this.timezoneList = await timezoneList();
     },
 
     computed: {
