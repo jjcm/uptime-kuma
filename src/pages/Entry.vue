@@ -6,11 +6,13 @@
 
 <script>
 import axios from "axios";
-import StatusPage from "./StatusPage.vue";
+import { defineAsyncComponent } from "vue";
 
 export default {
     components: {
-        StatusPage,
+        // Async so the status page (and its editor dependencies) stays out
+        // of the entry bundle unless a matched status-page domain needs it.
+        StatusPage: defineAsyncComponent(() => import("./StatusPage.vue")),
     },
     data() {
         return {
