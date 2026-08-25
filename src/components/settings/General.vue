@@ -233,7 +233,7 @@ export default {
 
     data() {
         return {
-            timezoneList: timezoneList(),
+            timezoneList: [],
         };
     },
 
@@ -250,6 +250,10 @@ export default {
         guessTimezone() {
             return dayjs.tz.guess();
         },
+    },
+
+    async mounted() {
+        this.timezoneList = await timezoneList();
     },
 
     methods: {

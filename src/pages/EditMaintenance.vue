@@ -458,7 +458,7 @@ export default {
 
     data() {
         return {
-            timezoneList: timezoneList(),
+            timezoneList: [],
             processing: false,
             maintenance: {},
             affectedMonitors: [],
@@ -632,7 +632,9 @@ export default {
             }
         },
     },
-    mounted() {
+    async mounted() {
+        this.timezoneList = await timezoneList();
+
         this.$root.getMonitorList((res) => {
             if (res.ok) {
                 Object.values(this.$root.monitorList)

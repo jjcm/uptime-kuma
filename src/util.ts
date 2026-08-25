@@ -17,7 +17,24 @@ import * as timezone from "dayjs/plugin/timezone";
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import * as utc from "dayjs/plugin/utc";
 
-import * as jsonata from "jsonata";
+// jsonata is only needed when evaluating JSON queries; load it lazily so it
+// stays out of the frontend entry bundle.
+type JsonataModule = typeof import("jsonata");
+let jsonataCache: JsonataModule | null = null;
+
+/**
+ * Lazily load the jsonata expression engine (cached after first load).
+ * Handles both the ESM (browser) and CommonJS (backend) module shapes.
+ * @returns the jsonata module
+ */
+async function loadJsonata(): Promise<JsonataModule> {
+    if (!jsonataCache) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const mod: any = await import("jsonata");
+        jsonataCache = (mod.default ?? mod) as JsonataModule;
+    }
+    return jsonataCache;
+}
 
 export const isDev = process.env.NODE_ENV === "development";
 export const isNode = typeof process !== "undefined" && process?.versions?.node;
@@ -682,6 +699,8 @@ export async function evaluateJsonQuery(
     }
 
     try {
+        const jsonata = await loadJsonata();
+
         // If a JSON path is provided, pre-evaluate the data using it.
         response = jsonPath ? await jsonata(jsonPath).evaluate(response) : response;
 
