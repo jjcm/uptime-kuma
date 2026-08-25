@@ -237,10 +237,6 @@ export default {
         };
     },
 
-    async mounted() {
-        this.timezoneList = await timezoneList();
-    },
-
     computed: {
         settings() {
             return this.$parent.$parent.$parent.settings;
@@ -254,6 +250,10 @@ export default {
         guessTimezone() {
             return dayjs.tz.guess();
         },
+    },
+
+    async mounted() {
+        this.timezoneList = await timezoneList();
     },
 
     methods: {
