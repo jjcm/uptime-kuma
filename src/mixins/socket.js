@@ -117,7 +117,14 @@ export default {
                 url = undefined;
             }
 
-            socket = io(url);
+            // WebSocket-first: skip the HTTP long-polling handshake and its
+            // extra round-trips before the first data arrives.
+            // tryAllTransports falls back to polling where WebSocket is
+            // blocked (e.g. by a reverse proxy).
+            socket = io(url, {
+                transports: [ "websocket", "polling" ],
+                tryAllTransports: true,
+            });
 
             socket.on("info", (info) => {
                 this.info = info;
