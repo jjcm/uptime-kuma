@@ -354,6 +354,19 @@ let needSetup = false;
     // With Basic Auth using the first user's username/password
     app.get("/metrics", apiAuth, prometheusAPIMetrics());
 
+    // Build assets carry a content hash in the filename, so they can be
+    // cached forever; a new build produces new URLs.
+    app.use(
+        "/assets",
+        expressStaticGzip("dist/assets", {
+            enableBrotli: true,
+            serveStatic: {
+                maxAge: "1y",
+                immutable: true,
+            },
+        })
+    );
+
     app.use(
         "/",
         expressStaticGzip("dist", {
